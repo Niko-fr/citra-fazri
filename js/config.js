@@ -39,8 +39,8 @@ window.UNDANGAN = {
 
   /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
   photos: {
-    hero: "assets/img/hero.jpg",  // polaroid kiri di beranda (di bawah nama)
-    hero2: "assets/img/pria.jpg"  // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
+    hero: "assets/img/wanita.jpg", // polaroid kiri di beranda (di bawah nama)
+    hero2: "assets/img/pria.jpg"   // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
   },
 
   /* Salam & kutipan pembuka — ganti sesuai keyakinan/selera (boleh dikosongkan) */
@@ -127,23 +127,13 @@ window.UNDANGAN = {
     "assets/img/galeri-9.jpg",
     "assets/img/galeri-10.jpg",
     "assets/img/galeri-11.jpg",
-    "assets/img/galeri-12.jpg",
-    "assets/img/galeri-13.jpg",
-    "assets/img/galeri-14.jpg",
-    "assets/img/galeri-15.jpg",
-    "assets/img/galeri-16.jpg"
+    "assets/img/galeri-12.jpg"
   ],
 
   /* Foto untuk tumpukan stop-motion di akhir galeri, maksimal 5.
      Bentuk bingkai berurutan: mendatar, mendatar, persegi, mendatar, tegak.
      Kosong [] = memakai 5 foto pertama galeri. */
-  photoStack: [
-    "assets/img/galeri-2.jpg",
-    "assets/img/galeri-16.jpg",
-    "assets/img/wanita.jpg",
-    "assets/img/galeri-6.jpg",
-    "assets/img/galeri-1.jpg"
-  ],
+  photoStack: [],
 
   /* Kutipan di samping strip foto. Kosongkan "" bila tidak dipakai. */
   galleryQuote: "Ordinary days have felt warmer ever since you came along.",
