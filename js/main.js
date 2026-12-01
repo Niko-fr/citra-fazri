@@ -1434,37 +1434,8 @@
 
   const U = window.UndanganCore;
   if (!U) return;
-  const { C, $, $$, h, setPhoto } = U;
+  const { C, $, $$, h } = U;
   const clamp = (v, max) => Math.max(-max, Math.min(max, v));
-
-  /* ---------- Komidi putar foto 3D (sebelum tumpukan foto) ---------- */
-  function buildOrbit() {
-    const box = $('#gallery');
-    const list = (C.gallery || []).slice(0, 10);
-    if (!box || list.length < 3) return;
-    const n = list.length;
-    const orbit = h('div', { class: 'orbit', style: '--n:' + n });
-    list.forEach((src, i) => {
-      const img = h('img', { alt: '', loading: 'lazy', decoding: 'async' });
-      setPhoto(img, src, 'Gallery ' + (i + 1));
-      orbit.append(h('figure', { class: 'orbit__item', style: '--i:' + i }, img));
-    });
-    orbit.append(h('span', { class: 'orbit__floor' }));
-    const wrap = h('div', { class: 'g-orbit reveal reveal--zoom', 'aria-hidden': 'true' }, orbit);
-    const stack = $('.g-stack-wrap', box);
-    if (stack) box.insertBefore(wrap, stack); else box.append(wrap);
-
-    /* Ukuran foto & jari-jari disesuaikan lebar layar dan jumlah foto */
-    const size = () => {
-      const avail = Math.min(box.clientWidth || 340, 560);
-      const tan = Math.tan(Math.PI / n);
-      const w = Math.max(70, Math.min(170, Math.floor((avail / 2.3 - 12) * 2 * tan)));
-      wrap.style.setProperty('--w', w + 'px');
-      wrap.style.setProperty('--rad', Math.round(w / 2 / tan + 12) + 'px');
-    };
-    size();
-    window.addEventListener('resize', size);
-  }
 
   /* ---------- Angka hitung mundur terbalik saat berganti ---------- */
   function initFlip() {
@@ -1577,7 +1548,6 @@
     }, { passive: true });
   }
 
-  buildOrbit();
   initFlip();
   if (!U.reduceMotion) {
     initPointerTilt();

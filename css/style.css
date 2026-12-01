@@ -1169,31 +1169,6 @@ body.is-opened .read-btn { opacity: 1; transform: none; pointer-events: auto; }
 .t4 .countdown__num { transform-origin: 50% 50%; backface-visibility: hidden; }
 .t4 .countdown__num.is-flip { animation: t4-flip .55s cubic-bezier(.3, 1.3, .5, 1); }
 
-/* ---------- Komidi putar foto 3D ---------- */
-.g-orbit { display: grid; place-items: center; height: calc(var(--w, 150px) * 1.9); margin: 70px 0 20px; perspective: 1000px; }
-.orbit {
-  position: relative;
-  width: var(--w, 150px); height: calc(var(--w, 150px) * 1.3);
-  transform-style: preserve-3d;
-  animation: t4-orbit 28s linear infinite;
-}
-.g-orbit:hover .orbit, .g-orbit:active .orbit { animation-play-state: paused; }
-.orbit__item {
-  position: absolute; inset: 0;
-  margin: 0; padding: 5px 5px 18px;
-  background: var(--paper);
-  box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .55);
-  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--rad, 150px));
-}
-.orbit__item img { width: 100%; height: 100%; object-fit: cover; filter: var(--photo-filter); background: var(--cream); }
-.orbit__floor {
-  position: absolute; left: 50%; top: 104%;
-  width: calc(var(--rad, 150px) * 2.2); aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, .16), transparent);
-  transform: translateX(-50%) rotateX(90deg);
-}
-
 /* ---------- Ilustrasi taman: miring mengikuti mouse / gerakan HP ---------- */
 .t4 .scene svg {
   transform: perspective(900px) rotateX(calc(var(--rx, 0deg) + var(--gx, 0deg))) rotateY(calc(var(--ry, 0deg) + var(--gy, 0deg)));
@@ -1208,10 +1183,6 @@ body.is-opened .read-btn { opacity: 1; transform: none; pointer-events: auto; }
 @keyframes t4-flip {
   from { transform: rotateX(-95deg); opacity: .2; }
   to { transform: none; opacity: 1; }
-}
-@keyframes t4-orbit {
-  from { transform: rotateX(-9deg) rotateY(0deg); }
-  to { transform: rotateX(-9deg) rotateY(-360deg); }
 }
 @keyframes t4-letter {
   0%, 100% { translate: 0 0; rotate: y 0deg; }

@@ -113,8 +113,7 @@ window.UNDANGAN = {
   ],
 
   /* Urutan galeri: foto 1 polaroid besar (tegak) · foto 2 instax mendatar · foto 3 instax tegak ·
-     foto 4–5 strip foto · foto 6 lebar (mendatar) · sisanya polaroid kecil berpasangan.
-     10 foto pertama juga tampil di komidi putar 3D. */
+     foto 4–5 strip foto · foto 6 lebar (mendatar) · sisanya polaroid kecil berpasangan. */
   gallery: [
     "assets/img/galeri-1.jpg",
     "assets/img/galeri-2.jpg",
