@@ -205,12 +205,13 @@
       return dates.join(' & ');
     })();
 
-    /* {acara}: satu baris per acara, mis. "🗓️ Akad Nikah : Jumat, 18 Desember 2026" */
+    /* {acara}: satu baris per acara, mis. "- Akad Nikah : Jumat, 18 Desember 2026".
+       Tanpa emoji: emoji yang dikirim lewat link wa.me sering rusak jadi "�" di WhatsApp. */
     const acara = (C.events || []).map(ev => {
       const t = String(ev.title || '');
       const label = /akad|ceremony|marriage/i.test(t) ? 'Akad Nikah' : /resepsi|reception/i.test(t) ? 'Resepsi' : t;
       const tgl = new Intl.DateTimeFormat('id-ID', { timeZone: C.timeZone || 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ev.start));
-      return '🗓️ ' + label + ' : ' + tgl;
+      return '- ' + label + ' : ' + tgl;
     }).join('\n');
     const fullNames = people ? people.map(p => '*' + String(p.fullName || p.nickname).split(',')[0].trim() + '*') : ['*' + couple + '*'];
 
@@ -221,7 +222,7 @@
       '=============',
       fullNames.join('\n&\n'),
       '=============',
-      '♥️Save The Date♥️',
+      '*SAVE THE DATE*',
       '{acara}',
       '',
       'Berikut link undangan kami, untuk info lengkap dari acara bisa kunjungi:',
@@ -323,14 +324,14 @@
 
     const keyOf = g => g.name.toLowerCase() + '|' + (g.phone || '');
 
-    /* Link pendek: https://citra-alfazri.online/Budi-Santoso (spasi → tanda -).
-       Dibaca oleh 404.html. Bentuk lama ?to=Nama tetap berfungsi. */
+    /* Link tamu: https://citra-alfazri.online/?to=Budi+Santoso
+       (bentuk ini yang memunculkan kartu preview di WhatsApp; link pendek /Budi-Santoso
+       tetap bisa dibuka lewat 404.html, tapi WhatsApp tidak membuat preview untuknya) */
     function guestLink(base, name) {
       const u = new URL(base.href);
-      u.search = '';
       u.pathname = u.pathname.replace(/[^/]*$/, '');   // buang "index.html" / "kirim.html" bila ada
-      /* tanda - asli di nama (mis. Nur-Aini) ditulis %2D agar tidak terbaca sebagai spasi */
-      return u.origin + u.pathname + name.trim().split(/\s+/).map(w => encodeURIComponent(w).replace(/-/g, '%2D')).join('-');
+      u.searchParams.set('to', name);
+      return u.href;
     }
 
     function fillTemplate(tpl, name, link) {
