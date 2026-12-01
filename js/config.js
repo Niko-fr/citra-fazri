@@ -66,9 +66,8 @@ window.UNDANGAN = {
     },
     {
       title: "Wedding Reception",
-      start: "2026-12-19T00:00:00+07:00", // tanggal saja; jam menyusul
-      end: "",
-      timeText: "Time to be announced",   // hapus baris ini setelah jam resepsi pasti
+      start: "2026-12-19T10:30:00+07:00",
+      end: "2026-12-19T15:00:00+07:00",
       venue: "Kampung Kari 88",
       address: "Jl. DR. Setiabudi (Jl. Kp. Bulak) No. 88, RT. 004/RW. 003, Pondok Kacang Timur, Kecamatan Pondok Aren, Kota Tangerang Selatan, Banten 15226",
       mapsUrl: "",
