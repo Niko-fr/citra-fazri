@@ -128,6 +128,7 @@
         <button class="tag" type="button" data-insert="{link}">{link}</button>
         <button class="tag" type="button" data-insert="{mempelai}">{mempelai}</button>
         <button class="tag" type="button" data-insert="{tanggal}">{tanggal}</button>
+        <button class="tag" type="button" data-insert="{acara}">{acara}</button>
         — teks di antara *bintang* tampil tebal di WhatsApp.
       </p>
       <textarea class="input" id="template" rows="14"></textarea>
@@ -204,22 +205,37 @@
       return dates.join(' & ');
     })();
 
+    /* {acara}: satu baris per acara, mis. "🗓️ Akad Nikah : Jumat, 18 Desember 2026" */
+    const acara = (C.events || []).map(ev => {
+      const t = String(ev.title || '');
+      const label = /akad|ceremony|marriage/i.test(t) ? 'Akad Nikah' : /resepsi|reception/i.test(t) ? 'Resepsi' : t;
+      const tgl = new Intl.DateTimeFormat('id-ID', { timeZone: C.timeZone || 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ev.start));
+      return '🗓️ ' + label + ' : ' + tgl;
+    }).join('\n');
+    const fullNames = people ? people.map(p => '*' + String(p.fullName || p.nickname).split(',')[0].trim() + '*') : ['*' + couple + '*'];
+
     const DEFAULT_TEMPLATE = [
-      'Kepada Yth.',
-      'Bapak/Ibu/Saudara/i',
-      '*{nama}*',
+      'Assalamualaikum Warahmatullahi Wabarakatuh',
       '',
-      'Tanpa mengurangi rasa hormat, dengan penuh kebahagiaan kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami pada {tanggal}.',
+      'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *{nama}* untuk menghadiri acara pernikahan kami.',
+      '=============',
+      fullNames.join('\n&\n'),
+      '=============',
+      '♥️Save The Date♥️',
+      '{acara}',
       '',
-      'Informasi lengkap acara dapat dilihat melalui tautan berikut:',
+      'Berikut link undangan kami, untuk info lengkap dari acara bisa kunjungi:',
+      '',
       '{link}',
       '',
-      'Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
+      'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.',
       '',
-      'Mohon maaf undangan ini kami sampaikan melalui pesan singkat. Terima kasih.',
+      'Mohon maaf perihal undangan hanya dibagikan melalui pesan ini.',
       '',
-      'Kami yang berbahagia,',
-      '*{mempelai}*'
+      'Terima kasih banyak atas perhatiannya.',
+      '',
+      'Salam Hormat',
+      '{mempelai}'
     ].join('\n');
 
     const els = {
@@ -318,8 +334,8 @@
     }
 
     function fillTemplate(tpl, name, link) {
-      const values = { nama: name, link: link, mempelai: couple, tanggal: tanggal };
-      return tpl.replace(/\{(nama|link|mempelai|tanggal)\}/g, (_, k) => values[k]);
+      const values = { nama: name, link: link, mempelai: couple, tanggal: tanggal, acara: acara };
+      return tpl.replace(/\{(nama|link|mempelai|tanggal|acara)\}/g, (_, k) => values[k]);
     }
 
     const waLink = (phone, text) => 'https://wa.me/' + (phone || '') + '?text=' + encodeURIComponent(text);
