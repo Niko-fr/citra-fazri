@@ -76,16 +76,6 @@ window.UNDANGAN = {
     }
   ],
 
-  /* Kosongkan colors: [] untuk menyembunyikan bagian Dress Code */
-  dressCode: {
-    note: "We would be delighted if you could wear the following colours on our special day.",
-    colors: [
-      { name: "Cream", hex: "#EFE4CC" },
-      { name: "Maroon", hex: "#7A1F2B" },
-      { name: "Black", hex: "#1C1C1C" }
-    ]
-  },
-
   /* Kosongkan story: [] untuk menyembunyikan bagian Our Journey.
      year (opsional): tulisan kecil di atas judul, mis. "2019"; kosongkan "" bila tidak dipakai.
      \n di dalam text = pindah baris. */

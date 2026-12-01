@@ -849,20 +849,6 @@
     $('#calendarBtn').href = U.calendarUrl();
   }
 
-  function renderDressCode() {
-    const dc = C.dressCode;
-    if (!dc || !dc.colors || !dc.colors.length) { U.removeSection('dresscode'); return; }
-    if (dc.note) $('#dressNote').textContent = dc.note;
-    else $('#dressNote').remove();
-    const list = $('#swatches');
-    list.setAttribute('aria-hidden', 'true'); /* nama warna dibacakan dari teks di bawahnya */
-    dc.colors.forEach(c => list.append(h('li', { style: '--c:' + c.hex, title: c.name })));
-    const labels = dc.colors.map(c => c.name);
-    $('#dressNames').textContent = (labels.length > 1
-      ? labels.slice(0, -1).join(', ') + ' & ' + labels[labels.length - 1]
-      : labels[0]) + '.';
-  }
-
   /* ---------- Kisah ---------- */
 
   /* Paragraf dipecah per kata agar bisa muncul bergantian.
@@ -1403,7 +1389,6 @@
   renderCouple();
   renderEvents();
   initCountdown();
-  renderDressCode();
   renderStory();
   renderGallery();
   renderGift();
@@ -1464,7 +1449,7 @@
         target.style.removeProperty('--ry');
       });
     };
-    $$('.gallery__btn .polaroid, .instax, .strip, .box, .bank-card').forEach(el => bind(el, el, 14));
+    $$('.gallery__btn .polaroid, .instax, .strip, .bank-card').forEach(el => bind(el, el, 14));
     $$('.scene').forEach(el => bind(el, el, 12));
     const cover = $('#cover');
     const inner = $('.cover__inner');
@@ -1480,7 +1465,7 @@
     const vars = {};
     const visible = new Set();
     const put = (el, name, value) => (value == null ? el.style.removeProperty(name) : el.style.setProperty(name, value));
-    const targets = $$('.gallery__btn .polaroid, .instax, .strip, .box, .bank-card, .scene, .cover__inner');
+    const targets = $$('.gallery__btn .polaroid, .instax, .strip, .bank-card, .scene, .cover__inner');
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(entries => entries.forEach(en => {
         if (en.isIntersecting) { visible.add(en.target); Object.keys(vars).forEach(k => put(en.target, k, vars[k])); }
