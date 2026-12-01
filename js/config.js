@@ -85,27 +85,29 @@ window.UNDANGAN = {
     ]
   },
 
-  /* Kosongkan story: [] untuk menyembunyikan bagian Our Journey */
+  /* Kosongkan story: [] untuk menyembunyikan bagian Our Journey.
+     year (opsional): tulisan kecil di atas judul, mis. "2019"; kosongkan "" bila tidak dipakai.
+     \n di dalam text = pindah baris. */
   story: [
     {
-      year: "2019",
-      title: "How We Met",
-      text: "We first met at a weekend photography class in Bandung. A short chat about camera lenses turned into an afternoon coffee that lasted for hours."
+      year: "",
+      title: "First Phase",
+      text: "Between Jakarta and Bali,\nfate always has its way of bringing two people together.\nThrough someone dear to us, and a brief conversation that turned into “So, what's the story today?” for all the days that followed."
     },
     {
-      year: "2021",
-      title: "Growing Together",
-      text: "The distance between Jakarta and Surabaya never made us give up. Video calls every night and train rides at the end of each month taught us patience and trust."
+      year: "",
+      title: "Second Phase",
+      text: "Falling in love this time made us feel whole, and helped us grow.\n“No matter how far apart we were, the distance was the very thing that brought us closer.”"
     },
     {
-      year: "2025",
+      year: "",
       title: "The Proposal",
-      text: "In front of both our families, Alfazri asked for Citra's hand. That day, we agreed to take the next step together."
+      text: "Then, everything we went through led us to the same decision.\nWith hearts full of gratitude,\nwe chose to make a home in each other, in a bond blessed by Him."
     },
     {
-      year: "2026",
-      title: "Our Wedding Day",
-      text: "With our parents' blessing and the prayers of our loved ones, we begin a new chapter as husband and wife."
+      year: "",
+      title: "Final",
+      text: "It was not because we met that we were meant to be;\nit was because we were meant to be that we were brought together, in His most beautiful way.\n“What is meant for you will always find its way to you.”"
     }
   ],
 

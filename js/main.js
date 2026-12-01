@@ -869,11 +869,17 @@
      Teks utuh tetap tersedia untuk pembaca layar. */
   function wordsBlock(cls, text) {
     const wrap = h('span', { class: 'words', 'aria-hidden': 'true' });
-    String(text || '').split(/\s+/).filter(Boolean).forEach((w, i) => {
-      if (i) wrap.append(' ');
-      wrap.append(h('span', { class: 'w', style: '--i:' + i }, w));
+    let i = 0;
+    /* \n di teks = pindah baris; kata tetap muncul bergantian tanpa terputus */
+    String(text || '').split('\n').forEach(line => {
+      const row = h('span', { class: 'line' });
+      line.split(/\s+/).filter(Boolean).forEach((w, k) => {
+        if (k) row.append(' ');
+        row.append(h('span', { class: 'w', style: '--i:' + i++ }, w));
+      });
+      wrap.append(row);
     });
-    return h('p', { class: cls }, h('span', { class: 'sr-only' }, text), wrap);
+    return h('p', { class: cls }, h('span', { class: 'sr-only' }, String(text || '').replace(/\n/g, ' ')), wrap);
   }
 
   /* Garis bawah bergelombang yang tergambar sendiri */
@@ -906,7 +912,7 @@
       if (yearNum) prevYear = yearNum;
 
       box.append(h('article', { class: 'chapter chapter--' + side + ' reveal reveal--' + from, 'data-chapter': true },
-        h('p', { class: 'chapter__year' },
+        year && h('p', { class: 'chapter__year' },
           h('span', { class: 'sr-only' }, year),
           h('span', { 'aria-hidden': 'true', 'data-year': yearNum, 'data-from': start }, year)
         ),
