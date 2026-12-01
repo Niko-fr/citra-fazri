@@ -14,9 +14,9 @@
   --line: rgba(30, 30, 28, .2);
   /* Foto tampil dengan warna aslinya. Ganti dengan "grayscale(1) contrast(1.06)" untuk semua hitam-putih. */
   --photo-filter: none;
-  /* Foto di bingkai oval mempelai: hitam-putih. Ganti dengan "none" untuk berwarna.
+  /* Foto di bingkai oval mempelai: warna asli. Ganti grayscale(0) menjadi grayscale(1) untuk hitam-putih.
      (susunan sama dengan --photo-undeveloped agar efek "tercetak" berjalan halus) */
-  --oval-filter: grayscale(1) brightness(1) contrast(1.06);
+  --oval-filter: grayscale(0) brightness(1) contrast(1);
   /* Tampilan foto sebelum "tercetak" (efek polaroid) */
   --photo-undeveloped: grayscale(1) brightness(2.3) contrast(.42);
   --serif: "Tinos", "Times New Roman", Times, serif;
