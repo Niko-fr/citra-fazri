@@ -14,6 +14,9 @@
   --line: rgba(30, 30, 28, .2);
   /* Foto tampil dengan warna aslinya. Ganti dengan "grayscale(1) contrast(1.06)" untuk semua hitam-putih. */
   --photo-filter: none;
+  /* Foto di bingkai oval mempelai: hitam-putih. Ganti dengan "none" untuk berwarna.
+     (susunan sama dengan --photo-undeveloped agar efek "tercetak" berjalan halus) */
+  --oval-filter: grayscale(1) brightness(1) contrast(1.06);
   /* Tampilan foto sebelum "tercetak" (efek polaroid) */
   --photo-undeveloped: grayscale(1) brightness(2.3) contrast(.42);
   --serif: "Tinos", "Times New Roman", Times, serif;
@@ -236,7 +239,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: absolute; left: 11.5%; top: 8.85%;
   width: 77%; height: 82.3%;
   object-fit: cover; border-radius: 50%;
-  filter: var(--photo-filter);
+  filter: var(--oval-filter);
   background: var(--paper);
 }
 
