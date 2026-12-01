@@ -39,8 +39,8 @@ window.UNDANGAN = {
 
   /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
   photos: {
-    hero: "assets/img/wanita.jpg", // polaroid kiri di beranda (di bawah nama)
-    hero2: "assets/img/pria.jpg?v=2" // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
+    hero: "assets/img/beranda-1.jpg", // polaroid kiri di beranda (potongan dekat dari galeri-4)
+    hero2: "assets/img/beranda-2.jpg" // polaroid kanan di beranda (potongan dekat dari galeri-7; kosongkan "" = foto galeri pertama)
   },
 
   /* Salam & kutipan pembuka — ganti sesuai keyakinan/selera (boleh dikosongkan) */
