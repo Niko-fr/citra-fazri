@@ -34,7 +34,7 @@ window.UNDANGAN = {
     fullName: "Citra Aulia", // nama lengkap + gelar, mis. "Citra Aulia, S.Psi."
     parents: "Fourth daughter of Mr. Hardi Syahbana & Mrs. Upik Pratini",
     instagram: "",
-    photo: "assets/img/wanita.jpg?v=3"
+    photo: "assets/img/wanita.jpg?v=4"
   },
 
   /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
