@@ -122,11 +122,7 @@ window.UNDANGAN = {
     "assets/img/galeri-5.jpg",
     "assets/img/galeri-6.jpg",
     "assets/img/galeri-7.jpg",
-    "assets/img/galeri-8.jpg",
-    "assets/img/galeri-9.jpg",
-    "assets/img/galeri-10.jpg",
-    "assets/img/galeri-11.jpg",
-    "assets/img/galeri-12.jpg"
+    "assets/img/galeri-8.jpg"
   ],
 
   /* Foto untuk tumpukan stop-motion di akhir galeri, maksimal 5.
