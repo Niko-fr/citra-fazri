@@ -82,22 +82,22 @@ window.UNDANGAN = {
     {
       year: "",
       title: "First Phase",
-      text: "Between Jakarta and Bali,\nfate always has its way of bringing two people together.\nThrough someone dear to us, and a brief conversation that turned into “So, what's the story today?” for all the days that followed."
+      text: "Di antara Jakarta dan Bali,\ntakdir memang selalu punya cara mempertemukan.\nMelalui kerabat dan sebuah percakapan singkat yang berujung “Ada cerita apa lagi?” untuk hari-hari berikutnya."
     },
     {
       year: "",
       title: "Second Phase",
-      text: "Falling in love this time made us feel whole, and helped us grow.\n“No matter how far apart we were, the distance was the very thing that brought us closer.”"
+      text: "Jatuh cinta kali ini membuat kita merasa utuh dan tumbuh.\n“Sejauh apa pun jarak, ternyata itu yang membuat kita semakin dekat.”"
     },
     {
       year: "",
       title: "The Proposal",
-      text: "Then, everything we went through led us to the same decision.\nWith hearts full of gratitude,\nwe chose to make a home in each other, in a bond blessed by Him."
+      text: "Lalu, segala yang kami lewati bermuara pada suatu keputusan yang sama.\nDengan penuh rasa syukur,\nkami memilih untuk saling menetap dalam ikatan yang diridhai oleh-Nya."
     },
     {
       year: "",
       title: "Final",
-      text: "It was not because we met that we were meant to be;\nit was because we were meant to be that we were brought together, in His most beautiful way.\n“What is meant for you will always find its way to you.”"
+      text: "Bukan karena bertemu lalu berjodoh,\ntetapi karena berjodohlah kami dipertemukan dengan cara terbaik-Nya.\n“Apa yang menjadi takdirmu, akan menemukan jalannya untuk menemukanmu.”"
     }
   ],
 
