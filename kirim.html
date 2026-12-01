@@ -130,6 +130,7 @@
         <button class="tag" type="button" data-insert="{tanggal}">{tanggal}</button>
         <button class="tag" type="button" data-insert="{acara}">{acara}</button>
         — teks di antara *bintang* tampil tebal di WhatsApp.
+        Bila pesan berisi emoji, tombol <strong>Kirim WhatsApp</strong> menyalin pesan lalu membuka chat tamu — tinggal tekan <strong>Tempel</strong> lalu kirim (agar emoji tidak rusak).
       </p>
       <textarea class="input" id="template" rows="14"></textarea>
       <div class="row" style="margin-top:8px">
@@ -205,13 +206,12 @@
       return dates.join(' & ');
     })();
 
-    /* {acara}: satu baris per acara, mis. "- Akad Nikah : Jumat, 18 Desember 2026".
-       Tanpa emoji: emoji yang dikirim lewat link wa.me sering rusak jadi "�" di WhatsApp. */
+    /* {acara}: satu baris per acara, mis. "🗓️ Akad Nikah : Jumat, 18 Desember 2026" */
     const acara = (C.events || []).map(ev => {
       const t = String(ev.title || '');
       const label = /akad|ceremony|marriage/i.test(t) ? 'Akad Nikah' : /resepsi|reception/i.test(t) ? 'Resepsi' : t;
       const tgl = new Intl.DateTimeFormat('id-ID', { timeZone: C.timeZone || 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ev.start));
-      return '- ' + label + ' : ' + tgl;
+      return '🗓️ ' + label + ' : ' + tgl;
     }).join('\n');
     const fullNames = people ? people.map(p => '*' + String(p.fullName || p.nickname).split(',')[0].trim() + '*') : ['*' + couple + '*'];
 
@@ -222,7 +222,7 @@
       '=============',
       fullNames.join('\n&\n'),
       '=============',
-      '*SAVE THE DATE*',
+      '♥️Save The Date♥️',
       '{acara}',
       '',
       'Berikut link undangan kami, untuk info lengkap dari acara bisa kunjungi:',
@@ -339,7 +339,10 @@
       return tpl.replace(/\{(nama|link|mempelai|tanggal|acara)\}/g, (_, k) => values[k]);
     }
 
-    const waLink = (phone, text) => 'https://wa.me/' + (phone || '') + '?text=' + encodeURIComponent(text);
+    /* Emoji (dan huruf non-ASCII lain) yang diisi lewat link wa.me?text= rusak jadi "�" di WhatsApp.
+       Pesan seperti itu disalin ke clipboard, lalu chat dibuka kosong → tinggal Tempel. */
+    const needsPaste = text => /[^\x00-\x7E]/.test(text);
+    const waLink = (phone, text) => 'https://wa.me/' + (phone || '') + (needsPaste(text) ? '' : '?text=' + encodeURIComponent(text));
 
     /* ---------- Tampilan ---------- */
     function updateProgress() {
@@ -383,7 +386,10 @@
           h('div', { class: 'guest__actions' },
             h('a', {
               class: 'btn btn--primary', href: waLink(g.phone, text), target: '_blank', rel: 'noopener',
-              onclick: () => setTimeout(() => setSent(g, true, li, check), 0)
+              onclick: () => {
+                if (needsPaste(text)) copy(text, 'Pesan disalin — di chat WhatsApp, tekan Tempel lalu kirim');
+                setTimeout(() => setSent(g, true, li, check), 0);
+              }
             }, 'Kirim WhatsApp'),
             h('button', { type: 'button', class: 'btn', onclick: () => copy(text, 'Pesan untuk ' + g.name + ' disalin') }, 'Salin pesan'),
             h('button', { type: 'button', class: 'btn', onclick: () => copy(link, 'Link disalin') }, 'Salin link')
