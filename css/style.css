@@ -12,8 +12,8 @@
   --ink-2: #4A4842;
   --muted: #77746B;
   --line: rgba(30, 30, 28, .2);
-  /* Semua foto tampil hitam-putih. Ganti dengan "none" untuk foto berwarna. */
-  --photo-filter: grayscale(1) contrast(1.06);
+  /* Foto tampil dengan warna aslinya. Ganti dengan "grayscale(1) contrast(1.06)" untuk semua hitam-putih. */
+  --photo-filter: none;
   /* Tampilan foto sebelum "tercetak" (efek polaroid) */
   --photo-undeveloped: grayscale(1) brightness(2.3) contrast(.42);
   --serif: "Tinos", "Times New Roman", Times, serif;

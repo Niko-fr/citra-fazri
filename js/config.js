@@ -39,7 +39,8 @@ window.UNDANGAN = {
 
   /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
   photos: {
-    hero: "assets/img/hero.jpg"   // polaroid kiri di beranda (di bawah nama)
+    hero: "assets/img/hero.jpg",  // polaroid kiri di beranda (di bawah nama)
+    hero2: "assets/img/pria.jpg"  // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
   },
 
   /* Salam & kutipan pembuka — ganti sesuai keyakinan/selera (boleh dikosongkan) */
@@ -111,21 +112,38 @@ window.UNDANGAN = {
     }
   ],
 
-  /* Urutan galeri: foto 1 polaroid besar · foto 2–3 instax berlabel ·
-     foto 4–5 strip foto (cocok untuk foto masa kecil) · foto 6 lebar · sisanya kisi.
-     Foto 1 juga tampil sebagai polaroid kanan di beranda. */
+  /* Urutan galeri: foto 1 polaroid besar (tegak) · foto 2 instax mendatar · foto 3 instax tegak ·
+     foto 4–5 strip foto · foto 6 lebar (mendatar) · sisanya polaroid kecil berpasangan.
+     10 foto pertama juga tampil di komidi putar 3D. */
   gallery: [
     "assets/img/galeri-1.jpg",
     "assets/img/galeri-2.jpg",
     "assets/img/galeri-3.jpg",
     "assets/img/galeri-4.jpg",
     "assets/img/galeri-5.jpg",
-    "assets/img/galeri-6.jpg"
+    "assets/img/galeri-6.jpg",
+    "assets/img/galeri-7.jpg",
+    "assets/img/galeri-8.jpg",
+    "assets/img/galeri-9.jpg",
+    "assets/img/galeri-10.jpg",
+    "assets/img/galeri-11.jpg",
+    "assets/img/galeri-12.jpg",
+    "assets/img/galeri-13.jpg",
+    "assets/img/galeri-14.jpg",
+    "assets/img/galeri-15.jpg",
+    "assets/img/galeri-16.jpg"
   ],
 
   /* Foto untuk tumpukan stop-motion di akhir galeri, maksimal 5.
+     Bentuk bingkai berurutan: mendatar, mendatar, persegi, mendatar, tegak.
      Kosong [] = memakai 5 foto pertama galeri. */
-  photoStack: [],
+  photoStack: [
+    "assets/img/galeri-2.jpg",
+    "assets/img/galeri-16.jpg",
+    "assets/img/wanita.jpg",
+    "assets/img/galeri-6.jpg",
+    "assets/img/galeri-1.jpg"
+  ],
 
   /* Kutipan di samping strip foto. Kosongkan "" bila tidak dipakai. */
   galleryQuote: "Ordinary days have felt warmer ever since you came along.",

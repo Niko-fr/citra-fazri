@@ -345,7 +345,7 @@
     twinkles($('#penutup'), 6);
 
     const photos = C.photos || {};
-    const second = (C.gallery || [])[0];
+    const second = photos.hero2 || (C.gallery || [])[0];
     const a = polaroid(photos.hero, 'Main Photo', '', -4);
     const b = polaroid(second, 'Second Photo', '', 3.5);
     a.el.classList.add('reveal', 'reveal--left');
