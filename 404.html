@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Link tamu berbentuk https://citra-alfazri.online/Nama-Tamu
+       GitHub Pages menampilkan halaman ini untuk alamat yang tidak ada sebagai file.
+       Nama diambil dari alamat (tanda - = spasi), lalu undangan dibuka dengan ?to=Nama.
+       Preview WhatsApp: samakan isi og:... di bawah dengan index.html. -->
+  <title>The Wedding of Citra &amp; Alfazri</title>
+  <meta name="description" content="18 &amp; 19 December 2026 · With joyful hearts, we invite you to celebrate our wedding.">
+  <meta name="theme-color" content="#F1EDE1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Citra &amp; Alfazri">
+  <meta property="og:title" content="The Wedding of Citra &amp; Alfazri">
+  <meta property="og:description" content="18 &amp; 19 December 2026 · With joyful hearts, we invite you to celebrate our wedding.">
+  <meta property="og:url" content="https://citra-alfazri.online/">
+  <meta property="og:image" content="https://citra-alfazri.online/assets/img/preview.jpg?v=7">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Wedding of Citra &amp; Alfazri">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>html, body { margin: 0; height: 100%; background: #F1EDE1; }</style>
+  <script>
+    (function () {
+      var path = location.pathname;
+      var cut = path.replace(/\/+$/, '').lastIndexOf('/');
+      var base = path.slice(0, cut + 1) || '/';            // folder undangan ("/" di domain sendiri)
+      var slug = path.slice(cut + 1).replace(/\/+$/, '');  // bagian nama, mis. "Budi-Santoso"
+      var name = '';
+      try {
+        name = slug.split('-').map(decodeURIComponent).join(' ');
+      } catch (e) {
+        name = slug.replace(/-/g, ' ');
+      }
+      name = name.replace(/\s+/g, ' ').trim().slice(0, 80);
+      /* Diketik huruf kecil semua (mis. /niko) → huruf awal tiap kata dibesarkan */
+      if (name && name === name.toLowerCase()) {
+        name = name.replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+      }
+      location.replace(base + (name ? '?to=' + encodeURIComponent(name) + '&p=' + encodeURIComponent(slug) : '') + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <noscript><p style="font: 16px/1.5 sans-serif; text-align: center; padding: 40px 20px;"><a href="/">Open the invitation</a></p></noscript>
+</body>
+</html>

@@ -169,7 +169,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=2"></script>
+  <script src="js/config.js?v=3"></script>
   <script>
   (function () {
     'use strict';
@@ -307,10 +307,14 @@
 
     const keyOf = g => g.name.toLowerCase() + '|' + (g.phone || '');
 
+    /* Link pendek: https://citra-alfazri.online/Budi-Santoso (spasi → tanda -).
+       Dibaca oleh 404.html. Bentuk lama ?to=Nama tetap berfungsi. */
     function guestLink(base, name) {
       const u = new URL(base.href);
-      u.searchParams.set('to', name);
-      return u.href;
+      u.search = '';
+      u.pathname = u.pathname.replace(/[^/]*$/, '');   // buang "index.html" / "kirim.html" bila ada
+      /* tanda - asli di nama (mis. Nur-Aini) ditulis %2D agar tidak terbaca sebagai spasi */
+      return u.origin + u.pathname + name.trim().split(/\s+/).map(w => encodeURIComponent(w).replace(/-/g, '%2D')).join('-');
     }
 
     function fillTemplate(tpl, name, link) {

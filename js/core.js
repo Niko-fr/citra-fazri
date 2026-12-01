@@ -231,6 +231,14 @@
     return raw.replace(/\s+/g, ' ').trim().slice(0, 80);
   }
 
+  /* Datang dari link pendek (mis. /Budi-Santoso → 404.html → ?to=Budi+Santoso&p=Budi-Santoso):
+     kembalikan alamat di browser ke bentuk pendek agar rapi bila disalin/dibagikan ulang. */
+  function prettyGuestUrl() {
+    const slug = new URLSearchParams(location.search).get('p');
+    if (!slug || !/^[^/?#\\]+$/.test(slug) || !/^https?:$/.test(location.protocol)) return;
+    try { history.replaceState(history.state, '', new URL(slug, location.href).href + location.hash); } catch (e) { /* biarkan */ }
+  }
+
   /* Isi elemen bertanda data-* (nama, inisial, tanggal) */
   function bindText() {
     document.title = 'The Wedding of ' + names;
@@ -725,6 +733,7 @@
     const locked = $$('[data-locked]');
     locked.forEach(el => { el.inert = true; });
     $('#guestName').textContent = guestFromUrl() || C.defaultGuest || 'Our Honoured Guest';
+    prettyGuestUrl();
     scrollToTopNow();
 
     $('#openBtn').addEventListener('click', () => {
