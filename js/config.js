@@ -26,7 +26,7 @@ window.UNDANGAN = {
     fullName: "Alfazri Haryana", // nama lengkap + gelar, mis. "Alfazri Haryana, S.T."
     parents: "First son of Mr. Syamsul Azis & Mrs. Diana",
     instagram: "", // tanpa @ — kosongkan bila tidak ingin ditampilkan
-    photo: "assets/img/pria.jpg"
+    photo: "assets/img/pria.jpg?v=2"
   },
 
   bride: {
@@ -40,7 +40,7 @@ window.UNDANGAN = {
   /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
   photos: {
     hero: "assets/img/wanita.jpg", // polaroid kiri di beranda (di bawah nama)
-    hero2: "assets/img/pria.jpg"   // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
+    hero2: "assets/img/pria.jpg?v=2" // polaroid kanan di beranda (kosongkan "" = foto galeri pertama)
   },
 
   /* Salam & kutipan pembuka — ganti sesuai keyakinan/selera (boleh dikosongkan) */

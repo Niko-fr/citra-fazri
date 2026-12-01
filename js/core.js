@@ -100,14 +100,16 @@
   /* Foto boleh berakhiran .jpg / .jpeg (huruf besar atau kecil), .png, atau .webp:
      bila file sesuai config.js tidak ada, ekstensi lain dicoba dulu sebelum placeholder.
      Alamat yang sudah terbukti ada/tidak ada diingat, jadi foto yang dipakai di beberapa
-     tempat tidak dicari ulang. */
+     tempat tidak dicari ulang.
+     Tambahan ?v=2 di belakang nama file (mis. setelah foto ditimpa) ikut dipakai di semua
+     ekstensi, agar browser langsung memuat foto baru. */
   const PHOTO_EXT = ['.jpg', '.jpeg', '.JPG', '.JPEG', '.png', '.webp'];
   const photoFound = {};          /* path di config → alamat yang berhasil dimuat */
   const photoMissing = new Set(); /* alamat yang sudah gagal dimuat */
 
   function photoCandidates(src) {
-    const m = String(src).match(/^(.*)\.(jpe?g|png|webp)$/i);
-    const list = [src].concat(m ? PHOTO_EXT.map(ext => m[1] + ext) : []);
+    const m = String(src).match(/^(.*)\.(jpe?g|png|webp)(\?[^#]*)?$/i);
+    const list = [src].concat(m ? PHOTO_EXT.map(ext => m[1] + ext + (m[3] || '')) : []);
     return list.map(asset).filter((url, i, all) => all.indexOf(url) === i);
   }
 
