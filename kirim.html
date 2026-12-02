@@ -49,6 +49,19 @@
     textarea.input { min-height: 170px; resize: vertical; }
     .field-error { margin: 8px 0 0; font-size: 13px; color: #A3442F; }
 
+    .quick-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .quick-add__name { grid-column: 1 / -1; }
+    .quick-add .btn { padding: 0 22px; font-size: 14px; }
+    @media (min-width: 560px) {
+      .quick-add { grid-template-columns: 1.5fr 1fr auto; }
+      .quick-add__name { grid-column: auto; }
+    }
+    .import-row { margin-top: 10px; }
+    .import-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 10px 0 0; padding: 6px 6px 6px 14px; border-radius: 12px; background: #E7EEDF; font-size: 13.5px; color: var(--sage-800); }
+    .import-status .btn { min-height: 30px; color: var(--sage-700); text-decoration: underline; }
+    .list-label { display: block; margin: 20px 0 8px; font-size: 13.5px; color: var(--muted); }
+    .list-label code { padding: 1px 6px; border-radius: 6px; background: var(--tint); font-size: 12.5px; color: var(--ink); }
+
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--sage-800); font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
     .btn:hover { border-color: var(--sage-500); }
     .btn--primary { border-color: var(--sage-700); background: var(--sage-700); color: var(--paper); }
@@ -115,7 +128,23 @@
 
     <section class="card">
       <h2 class="step"><span class="step__num">2</span>Daftar tamu</h2>
-      <p class="hint">Satu tamu per baris. Nomor WhatsApp boleh ditambahkan setelah tanda <code>|</code>, mis. <code>Budi Santoso | 0812 3456 7890</code>. Bisa juga menempel dua kolom (nama &amp; nomor) dari Excel atau Google Sheets.</p>
+      <p class="hint">Ketik nama tamu (dan nomor WhatsApp bila ada) lalu tekan <strong>Tambah</strong>, atau ambil sekaligus dari kontak / file. Nomor boleh kosong — kontaknya bisa dipilih di WhatsApp saat mengirim.</p>
+      <form class="quick-add" id="quickAdd" autocomplete="off" novalidate>
+        <input class="input quick-add__name" id="qaName" type="text" enterkeyhint="next" aria-label="Nama tamu" placeholder="Nama tamu, mis. Ibu Rina">
+        <input class="input" id="qaPhone" type="tel" inputmode="tel" enterkeyhint="done" aria-label="Nomor WhatsApp (boleh kosong)" placeholder="Nomor WA (opsional)">
+        <button class="btn btn--primary" type="submit">Tambah</button>
+      </form>
+      <p class="field-error" id="qaError" role="alert" hidden></p>
+      <div class="row import-row">
+        <button class="btn" type="button" id="pickContacts" hidden>Pilih dari kontak HP</button>
+        <button class="btn" type="button" id="importBtn">Impor file Excel / CSV / kontak (.vcf)</button>
+        <input type="file" id="importFile" hidden accept=".xlsx,.csv,.txt,.tsv,.vcf,text/csv,text/plain,text/tab-separated-values,text/vcard,text/x-vcard,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      </div>
+      <p class="import-status" id="importStatus" role="status" hidden>
+        <span id="importText"></span>
+        <button class="btn btn--quiet" type="button" id="undoImport">Urungkan</button>
+      </p>
+      <label class="list-label" for="guests">Semua tamu — bisa diedit langsung. Satu tamu per baris, nomor WhatsApp setelah tanda <code>|</code>. Bisa juga menempel daftar dari Excel, Google Sheets, atau catatan HP.</label>
       <textarea class="input" id="guests" rows="8" spellcheck="false" placeholder="Budi Santoso | 081234567890&#10;Bapak Hendra &amp; Keluarga&#10;dr. Sari Wulandari, Sp.A. | 0857 1111 2222"></textarea>
       <p class="hint hint--after" id="guestCount"></p>
     </section>
@@ -166,7 +195,7 @@
       </div>
     </section>
 
-    <p class="hint" style="text-align:center">Daftar tamu, template, dan tanda terkirim hanya tersimpan di browser ini — tidak dikirim ke mana pun.</p>
+    <p class="hint" style="text-align:center">Daftar tamu, template, dan tanda terkirim hanya tersimpan di browser ini — tidak dikirim ke mana pun. Kontak dan file yang diimpor juga hanya dibaca di perangkat ini.</p>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -244,7 +273,10 @@
       guests: $('#guests'), guestCount: $('#guestCount'),
       template: $('#template'), preview: $('#preview'), previewLabel: $('#previewLabel'),
       empty: $('#emptyState'), sendArea: $('#sendArea'), tools: $('#tools'),
-      list: $('#guestList'), bar: $('#progressBar'), progress: $('#progressText')
+      list: $('#guestList'), bar: $('#progressBar'), progress: $('#progressText'),
+      quickAdd: $('#quickAdd'), qaName: $('#qaName'), qaPhone: $('#qaPhone'), qaError: $('#qaError'),
+      pick: $('#pickContacts'), importBtn: $('#importBtn'), importFile: $('#importFile'),
+      importStatus: $('#importStatus'), importText: $('#importText'), undo: $('#undoImport')
     };
 
     let filter = 'all';
@@ -303,24 +335,119 @@
       }
     }
 
-    /* '' = tanpa nomor, null = nomor tidak valid */
+    /* '' = tanpa nomor, null = nomor tidak valid.
+       0812… / 812… (angka 0 hilang di Excel) / +62 812… / +62 (0)812… / 0062 812… → 62812… */
     function normalizePhone(raw) {
       let d = String(raw || '').replace(/\D/g, '');
       if (!d) return '';
+      if (d.slice(0, 2) === '00') d = d.slice(2);
       if (d.charAt(0) === '0') d = '62' + d.slice(1);
       else if (d.charAt(0) === '8') d = '62' + d;
+      if (d.slice(0, 3) === '620') d = '62' + d.slice(3);
       return d.length >= 10 && d.length <= 15 ? d : null;
     }
 
-    function parseGuests(text) {
-      return text.split(/\r?\n/).map(line => {
-        const parts = line.split(/\t|\|/);
-        return {
-          name: (parts[0] || '').replace(/\s+/g, ' ').trim(),
-          phone: normalizePhone(parts[1])
-        };
-      }).filter(g => g.name);
+    /* ---------- Baca daftar tamu ----------
+       Satu tamu per baris. Yang dikenali:
+         Budi Santoso | 0812 3456 7890        (bentuk utama)
+         Budi Santoso 0812-3456-7890          (nomor langsung di belakang nama)
+         1. Budi Santoso - WA: +62 812 …      (daftar bernomor, label WA/HP)
+         tabel tempelan Excel / Google Sheets: kolom "No", baris judul "Nama | No. HP", kolom lain diabaikan */
+    const hasLetter = s => /\p{L}/u.test(s);
+    const digitCount = s => String(s).replace(/\D/g, '').length;
+    const NAME_HEAD = /^(nama|name)([\s:.]|$)|^(tamu|undangan)$/i;
+    const PHONE_HEAD = /whats\s*app|^(no|nomor|nomer)\.?\s*(hp|wa|telp?|telepon|telpon|tlp|ponsel|handphone)\b|^(hp|wa|telp?|telepon|telpon|tlp|ponsel|handphone|phone|mobile)\b/i;
+    const PHONE_IN_TEXT = /(^|[^\d+])((?:\+\s?62|62|0)[\s.()-]{0,2}8\d(?:[\s.()-]{0,2}\d){6,11}|\+\d(?:[\s.()-]{0,2}\d){7,14})/g;
+    const LABEL_END = /(^|[\s:|,;\/(–—-])(no\.?\s*|nomor\s*|nomer\s*)?(hp|wa|whatsapp|telp?|telepon|telpon|tlp)\.?\s*:?\s*$/i;
+
+    function cleanName(s) {
+      return String(s || '').replace(/\s+/g, ' ')
+        .replace(/^[\s:|,;\/()•*·–—-]+/, '')
+        .replace(/^\d{1,4}[.)]\s+/, '')
+        .replace(/[\s:|,;\/(•*·–—-]+$/, '')
+        .trim();
     }
+
+    /* "0812… / 0813…" → nomor pertama saja */
+    const firstPhone = s => String(s || '').split(/[\/,;&]|\bdan\b/i)[0];
+    const looksLikePhone = c => !!c && /^[+\d\s().\/,;&-]+$/.test(c) && (n => n >= 9 && n <= 15)(digitCount(firstPhone(c)));
+
+    /* Nomor yang menempel di teks nama, mis. "Budi Santoso, WA 0812 3456 7890" */
+    function splitPhone(text) {
+      let m, last = null;
+      PHONE_IN_TEXT.lastIndex = 0;
+      while ((m = PHONE_IN_TEXT.exec(text))) last = { start: m.index + m[1].length, raw: m[2] };
+      if (!last) return null;
+      const before = text.slice(0, last.start).replace(LABEL_END, '');
+      const after = text.slice(last.start + last.raw.length).replace(/^[\s)]*\(?\s*(hp|wa|whatsapp)\s*\)/i, '');
+      return { raw: last.raw, name: [cleanName(before), cleanName(after)].filter(Boolean).join(' ') };
+    }
+
+    /* Baris judul tabel, mis. "No | Nama Tamu | Alamat | No. HP" → posisi kolom nama & nomor */
+    function headerOf(cells) {
+      if (cells.some(c => digitCount(c) >= 5)) return null;
+      const name = cells.findIndex(c => c.length <= 30 && NAME_HEAD.test(c));
+      if (name < 0) return null;
+      const filled = cells.filter(Boolean).length;
+      if (filled < 2 && cells[name].length > 12) return null;
+      let width = cells.length;
+      while (width > 0 && !cells[width - 1]) width--;
+      return { name: name, phone: cells.findIndex(c => c.length <= 30 && PHONE_HEAD.test(c)), width: width };
+    }
+
+    function toGuest(cells, map) {
+      /* baris tabel mengikuti judul kolom; baris ketikan biasa ("Ani | 0813…") dibaca bebas */
+      const mapped = !!map && (map.file || cells.length >= map.width);
+      let nameIdx = -1, phoneIdx = -1;
+      if (mapped) {
+        if (!hasLetter(cells[map.name] || '')) return null;   // baris tabel tanpa nama → dilewati
+        nameIdx = map.name;
+        phoneIdx = map.phone;
+      }
+      if (phoneIdx < 0) phoneIdx = cells.findIndex((c, i) => i !== nameIdx && looksLikePhone(c));
+      if (phoneIdx < 0 && !mapped) {
+        /* nomor salah ketik di kolom sendiri, mis. "Budi | 0812 345" → ditandai tidak valid */
+        phoneIdx = cells.findIndex((c, i) => i > 0 && c !== '' && !hasLetter(c) && digitCount(c) >= 3);
+      }
+      if (nameIdx < 0) nameIdx = cells.findIndex((c, i) => i !== phoneIdx && hasLetter(c));
+      if (nameIdx < 0) return null;
+      let name = cleanName(cells[nameIdx]);
+      let raw = phoneIdx >= 0 ? (cells[phoneIdx] || '') : '';
+      if (!raw) {
+        const s = splitPhone(cells[nameIdx]);
+        if (s) { name = s.name; raw = s.raw; }
+      }
+      if (!name || !hasLetter(name)) return null;
+      return { name: name, phone: raw ? normalizePhone(firstPhone(raw)) : '', raw: raw };
+    }
+
+    /* rows: daftar baris, tiap baris = daftar isi kolom. opts.file: baris judul di atas tabel dibuang. */
+    function parseTable(rows, opts) {
+      const file = !!(opts && opts.file);
+      let map = null, list = [];
+      rows.forEach(row => {
+        const cells = row.map(c => String(c == null ? '' : c).replace(/\s+/g, ' ').trim());
+        if (!cells.some(Boolean)) return;
+        const head = headerOf(cells);
+        if (head) {
+          if (file && !map && list.length <= 5) list = [];   // mis. "DAFTAR TAMU UNDANGAN" di atas tabel
+          map = Object.assign(head, { file: file });
+          return;
+        }
+        const g = toGuest(cells, map);
+        if (g) list.push(g);
+      });
+      list.header = !!map;
+      return list;
+    }
+
+    const splitLines = text => String(text).split(/\r?\n/).map(line => line.split(/\t|\|/));
+    const parseGuests = text => parseTable(splitLines(text));
+
+    /* Baris rapi untuk kotak daftar tamu: "Nama | 0812…" */
+    const localPhone = p => p.slice(0, 2) === '62' ? '0' + p.slice(2) : '+' + p;
+    const oneLine = s => String(s).replace(/[|\t\r\n]+/g, ' ').trim();
+    const lineOf = g => oneLine(g.name) + (g.phone ? ' | ' + localPhone(g.phone) : g.phone === null && g.raw ? ' | ' + oneLine(g.raw) : '');
 
     const keyOf = g => g.name.toLowerCase() + '|' + (g.phone || '');
 
@@ -463,16 +590,329 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
+    /* ---------- Tambah tamu: satu per satu, dari kontak HP, atau dari file ---------- */
+    let undoValue = null;
+
+    /* Menambahkan tamu di akhir daftar. Yang sudah ada (nama atau nomor sama) dilewati. */
+    function addGuests(list) {
+      const existing = parseGuests(els.guests.value);
+      const names = new Set(existing.map(g => g.name.toLowerCase()));
+      const phones = new Set(existing.map(g => g.phone).filter(Boolean));
+      const lines = [];
+      let dup = 0;
+      list.forEach(g => {
+        const n = g.name.toLowerCase();
+        if (names.has(n) || (g.phone && phones.has(g.phone))) { dup++; return; }
+        names.add(n);
+        if (g.phone) phones.add(g.phone);
+        lines.push(lineOf(g));
+      });
+      const before = els.guests.value;
+      if (lines.length) {
+        const head = before.replace(/\s+$/, '');
+        els.guests.value = (head ? head + '\n' : '') + lines.join('\n') + '\n';
+        els.guests.scrollTop = els.guests.scrollHeight;
+        saveAll();
+        render();
+      }
+      return { added: lines.length, dup: dup, before: before };
+    }
+
+    function notice(text, undoable) {
+      els.importText.textContent = text;
+      els.undo.hidden = !undoable;
+      els.importStatus.hidden = false;
+    }
+
+    function showResult(res, source, note) {
+      const parts = [res.added ? res.added + ' tamu ditambahkan dari ' + source : 'Tidak ada tamu baru dari ' + source];
+      if (res.dup) parts.push(res.dup + ' sudah ada di daftar');
+      if (note) parts.push(note);
+      undoValue = res.added ? res.before : null;
+      notice(parts.join(' · '), !!res.added);
+    }
+
+    els.undo.addEventListener('click', () => {
+      if (undoValue == null) return;
+      els.guests.value = undoValue;
+      undoValue = null;
+      els.importStatus.hidden = true;
+      saveAll();
+      render();
+      toast('Tambahan terakhir dibatalkan');
+    });
+
+    /* Satu per satu: Enter di kolom nama pindah ke kolom nomor, Enter di kolom nomor = Tambah */
+    function qaFail(msg, field) {
+      els.qaError.textContent = msg;
+      els.qaError.hidden = false;
+      field.focus();
+    }
+    [els.qaName, els.qaPhone].forEach(el => el.addEventListener('input', () => { els.qaError.hidden = true; }));
+    els.qaName.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); els.qaPhone.focus(); }
+    });
+    els.quickAdd.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = els.qaName.value.trim();
+      const phone = els.qaPhone.value.trim();
+      if (!hasLetter(name)) return qaFail('Isi nama tamu dulu.', els.qaName);
+      const g = toGuest(phone ? [name, phone] : [name], null);
+      if (!g) return qaFail('Nama tamu belum terbaca — periksa lagi.', els.qaName);
+      if (g.phone === null || (phone && !g.phone)) return qaFail('Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890 — atau kosongkan saja.', els.qaPhone);
+      if (!addGuests([g]).added) return qaFail(g.name + ' sudah ada di daftar.', els.qaName);
+      els.qaName.value = '';
+      els.qaPhone.value = '';
+      els.qaError.hidden = true;
+      els.importStatus.hidden = true;
+      undoValue = null;
+      els.qaName.focus();
+      toast(g.name + ' ditambahkan' + (g.phone ? '' : ' (tanpa nomor)'));
+    });
+
+    /* Kontak: nama tanpa emoji; nomor HP Indonesia (628…) didahulukan */
+    let emojiRe;
+    function contactGuest(name, tels) {
+      if (emojiRe === undefined) {
+        try { emojiRe = new RegExp('[\\p{Extended_Pictographic}\\u{FE0F}\\u{200D}]', 'gu'); } catch (e) { emojiRe = null; }
+      }
+      name = cleanName(emojiRe ? String(name || '').replace(emojiRe, '') : name);
+      if (!name || !hasLetter(name)) return null;
+      const nums = (tels || []).map(t => normalizePhone(firstPhone(t))).filter(Boolean);
+      return { name: name, phone: nums.filter(t => t.slice(0, 3) === '628')[0] || nums[0] || '' };
+    }
+
+    /* Pilih dari kontak HP — Contact Picker API (Chrome di Android). Tombol disembunyikan bila tidak didukung. */
+    els.pick.hidden = !(navigator.contacts && typeof navigator.contacts.select === 'function' && window.isSecureContext);
+    els.pick.addEventListener('click', async () => {
+      let picked;
+      try { picked = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+      catch (e) { toast('Kontak tidak bisa dibuka di browser ini'); return; }
+      if (!picked || !picked.length) return;
+      const list = [];
+      picked.forEach(c => {
+        const g = contactGuest((c.name || []).filter(Boolean)[0], c.tel);
+        if (g) list.push(g);
+      });
+      const skipped = picked.length - list.length;
+      showResult(addGuests(list), 'kontak', skipped ? skipped + ' kontak tanpa nama dilewati' : '');
+    });
+
+    /* Impor file */
+    els.importBtn.addEventListener('click', () => els.importFile.click());
+    els.importFile.addEventListener('change', async () => {
+      const file = els.importFile.files[0];
+      els.importFile.value = '';
+      if (!file) return;
+      let list;
+      try { list = await readGuestFile(file); }
+      catch (e) { undoValue = null; notice(e.message || 'File tidak bisa dibaca.'); return; }
+      if (!list.length) { undoValue = null; notice('Tidak ada nama tamu yang terbaca dari ' + file.name + '. Pastikan ada kolom berisi nama tamu.'); return; }
+      const sheets = list.sheets && list.sheets.length > 1 ? ' (sheet ' + list.sheets.join(', ') + ')' : '';
+      showResult(addGuests(list), file.name + sheets);
+    });
+
+    /* ---------- Baca file: Excel (.xlsx), CSV / TXT, kontak (.vcf) ---------- */
+    const FILE_HELP = 'Simpan daftar tamu sebagai Excel (.xlsx) atau CSV, atau salin tabelnya lalu tempel di kotak daftar tamu.';
+
+    async function readGuestFile(file) {
+      const buf = await file.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      if (u8[0] === 0x50 && u8[1] === 0x4B) return readXlsx(buf);
+      if (u8[0] === 0xD0 && u8[1] === 0xCF) throw new Error('File Excel lama (.xls) atau yang dikunci kata sandi belum bisa dibaca. Di Excel pilih Simpan Sebagai → Excel Workbook (.xlsx), atau salin tabelnya lalu tempel di kotak daftar tamu.');
+      let text;
+      if (u8[0] === 0xFF && u8[1] === 0xFE) text = new TextDecoder('utf-16le').decode(u8);
+      else {
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+        catch (e) { text = new TextDecoder('windows-1252').decode(u8); }
+      }
+      text = text.replace(/^﻿/, '');
+      if (text.slice(0, 4000).indexOf('\0') >= 0) throw new Error('File ini tidak bisa dibaca. ' + FILE_HELP);
+      if (/^\s*BEGIN:VCARD/i.test(text)) return parseVcf(text);
+      return parseTable(/\.csv$/i.test(file.name) ? parseCsv(text) : splitLines(text), { file: true });
+    }
+
+    /* CSV dari Excel Indonesia memakai pemisah ";" — pemisah dipilih otomatis */
+    function parseCsv(text) {
+      const sample = text.split(/\r?\n/).slice(0, 10).join('\n');
+      const count = ch => sample.split(ch).length - 1;
+      const delim = [';', '\t'].reduce((best, ch) => count(ch) > count(best) ? ch : best, ',');
+      const rows = [];
+      let row = [], cell = '', quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (quoted) {
+          if (ch !== '"') cell += ch;
+          else if (text[i + 1] === '"') { cell += '"'; i++; }
+          else quoted = false;
+        } else if (ch === '"' && cell === '') quoted = true;
+        else if (ch === delim) { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    /* Kontak .vcf (ekspor dari HP, iCloud, atau Google Contacts) */
+    const unescapeVcf = s => String(s || '').replace(/\\n/gi, ' ').replace(/\\(.)/g, '$1').trim();
+    function decodeQp(s) {
+      const bytes = [];
+      for (let i = 0; i < s.length; i++) {
+        const hex = s.substr(i + 1, 2);
+        if (s[i] === '=' && /^[0-9A-F]{2}$/i.test(hex)) { bytes.push(parseInt(hex, 16)); i += 2; }
+        else bytes.push(s.charCodeAt(i) & 0xFF);
+      }
+      return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+    }
+    function parseVcf(text) {
+      const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+      const list = [];
+      let card = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (/^BEGIN:VCARD/i.test(line)) { card = { fn: '', n: '', tel: [] }; continue; }
+        if (/^END:VCARD/i.test(line)) {
+          const g = card && contactGuest(card.fn || card.n, card.tel);
+          if (g) list.push(g);
+          card = null;
+          continue;
+        }
+        const colon = line.indexOf(':');
+        if (!card || colon < 0) continue;
+        const head = line.slice(0, colon).toUpperCase();
+        let value = line.slice(colon + 1);
+        if (head.indexOf('QUOTED-PRINTABLE') >= 0) {
+          while (/=$/.test(value) && i + 1 < lines.length) value = value.slice(0, -1) + lines[++i];
+          value = decodeQp(value);
+        }
+        const prop = head.split(';')[0].replace(/^.*\./, '');
+        if (prop === 'FN') card.fn = unescapeVcf(value);
+        else if (prop === 'N' && !card.n) {
+          const p = value.split(';').map(unescapeVcf);   // Keluarga;Depan;Tengah;Gelar depan;Gelar belakang
+          card.n = [p[3], p[1], p[2], p[0]].filter(Boolean).join(' ') + (p[4] ? ', ' + p[4] : '');
+        }
+        else if (prop === 'TEL') card.tel.push(value);
+      }
+      return list;
+    }
+
+    /* Excel .xlsx = arsip ZIP berisi XML; dibuka dengan DecompressionStream bawaan browser */
+    async function unzip(buf) {
+      const u8 = new Uint8Array(buf), dv = new DataView(buf);
+      let end = -1;
+      for (let i = u8.length - 22; i >= 0 && i >= u8.length - 65557; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { end = i; break; }
+      }
+      if (end < 0) throw new Error('zip');
+      const files = {};
+      let p = dv.getUint32(end + 16, true);
+      for (let n = dv.getUint16(end + 10, true); n > 0 && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; n--) {
+        const len = dv.getUint16(p + 28, true);
+        files[new TextDecoder().decode(u8.subarray(p + 46, p + 46 + len))] = {
+          method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), offset: dv.getUint32(p + 42, true)
+        };
+        p += 46 + len + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+      }
+      return {
+        names: Object.keys(files),
+        async read(name) {
+          const f = files[name];
+          if (!f) return null;
+          const start = f.offset + 30 + dv.getUint16(f.offset + 26, true) + dv.getUint16(f.offset + 28, true);
+          const data = u8.subarray(start, start + f.size);
+          if (f.method === 0) return new TextDecoder().decode(data);
+          if (f.method !== 8) throw new Error('zip');
+          const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          return new TextDecoder().decode(await new Response(stream).arrayBuffer());
+        }
+      };
+    }
+
+    const xml = text => new DOMParser().parseFromString(text, 'application/xml');
+    const tags = (el, name) => Array.from(el.getElementsByTagNameNS('*', name));
+    const kids = (el, name) => Array.from(el.children).filter(c => c.localName === name);
+    const textOf = el => tags(el, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+
+    async function xlsxSheets(zip) {
+      const rels = {};
+      let sharedPath = 'xl/sharedStrings.xml';
+      const relsText = await zip.read('xl/_rels/workbook.xml.rels');
+      if (relsText) tags(xml(relsText), 'Relationship').forEach(r => {
+        const target = r.getAttribute('Target') || '';
+        const path = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+        rels[r.getAttribute('Id')] = path;
+        if (/\/sharedStrings$/.test(r.getAttribute('Type') || '')) sharedPath = path;
+      });
+      const sstText = await zip.read(sharedPath);
+      const shared = sstText ? tags(xml(sstText), 'si').map(textOf) : [];
+      const wbText = await zip.read('xl/workbook.xml');
+      let list = wbText ? tags(xml(wbText), 'sheet')
+        .filter(s => !/hidden/i.test(s.getAttribute('state') || ''))
+        .map(s => {
+          const rid = Array.from(s.attributes).find(a => a.localName === 'id' && a.prefix);
+          return { name: s.getAttribute('name') || '', path: rid ? rels[rid.value] : '' };
+        })
+        .filter(s => s.path) : [];
+      if (!list.length) list = zip.names.filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).map(n => ({ name: '', path: n }));
+      const out = [];
+      for (const s of list) {
+        const text = await zip.read(s.path);
+        if (text) out.push({ name: s.name, rows: sheetRows(xml(text), shared) });
+      }
+      return out;
+    }
+
+    function sheetRows(doc, shared) {
+      return tags(doc, 'row').map(row => {
+        const cells = [];
+        let next = 0;
+        kids(row, 'c').forEach(c => {
+          const ref = (c.getAttribute('r') || '').replace(/\d+$/, '').toUpperCase();
+          let col = next;
+          if (ref) { col = 0; for (let i = 0; i < ref.length; i++) col = col * 26 + ref.charCodeAt(i) - 64; col--; }
+          next = col + 1;
+          if (col < 0 || col > 200) return;
+          const type = c.getAttribute('t');
+          const v = kids(c, 'v')[0];
+          let text = v ? v.textContent : '';
+          if (type === 's') text = shared[parseInt(text, 10)] || '';
+          else if (type === 'inlineStr') text = kids(c, 'is').map(textOf).join('');
+          else if (/e/i.test(text) && isFinite(text) && Number.isInteger(+text)) text = (+text).toFixed(0);   // 6.2812345678E+12 → 6281234567890
+          cells[col] = text;
+        });
+        return Array.from(cells, x => x || '');
+      });
+    }
+
+    async function readXlsx(buf) {
+      try { new DecompressionStream('deflate-raw'); }
+      catch (e) { throw new Error('Browser ini belum bisa membaca file Excel. Perbarui browser, atau simpan file sebagai CSV.'); }
+      let sheets = [];
+      try { sheets = await xlsxSheets(await unzip(buf)); } catch (e) { /* ditangani di bawah */ }
+      if (!sheets.length) throw new Error('File ini tidak bisa dibaca. ' + FILE_HELP);
+      /* Sheet yang punya kolom "Nama" dianggap daftar tamu; bila tidak ada, sheet pertama saja */
+      const lists = sheets.map(s => Object.assign(parseTable(s.rows, { file: true }), { sheet: s.name })).filter(l => l.length);
+      const use = lists.some(l => l.header) ? lists.filter(l => l.header) : lists.slice(0, 1);
+      const list = [].concat(...use);
+      list.sheets = use.map(l => l.sheet);
+      return list;
+    }
+
     /* ---------- Event ---------- */
+    function saveAll() {
+      store.set({ base: els.base.value, guests: els.guests.value, template: els.template.value });
+    }
     let timer;
     function onEdit() {
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        store.set({ base: els.base.value, guests: els.guests.value, template: els.template.value });
-        render();
-      }, 150);
+      timer = setTimeout(() => { saveAll(); render(); }, 150);
     }
     [els.base, els.guests, els.template].forEach(el => el.addEventListener('input', onEdit));
+    /* daftar diedit manual → tombol Urungkan tidak berlaku lagi */
+    els.guests.addEventListener('input', () => { els.importStatus.hidden = true; undoValue = null; });
 
     document.querySelectorAll('[data-insert]').forEach(btn => {
       btn.addEventListener('click', () => {
