@@ -37,7 +37,7 @@ window.UNDANGAN = {
     photo: "assets/img/wanita.jpg?v=5"
   },
 
-  /* Gambar preview WhatsApp = assets/img/preview.jpg (diatur di <head> index.html) */
+  /* Gambar kartu link WhatsApp = assets/img/kartu.jpg (diatur di <head> index.html dan 404.html) */
   photos: {
     hero: "assets/img/beranda-1.jpg", // polaroid kiri di beranda (potongan dekat dari galeri-4)
     hero2: "assets/img/beranda-2.jpg" // polaroid kanan di beranda (potongan dekat dari galeri-7; kosongkan "" = foto galeri pertama)
