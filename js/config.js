@@ -26,7 +26,7 @@ window.UNDANGAN = {
     fullName: "Alfazri Haryana", // nama lengkap + gelar, mis. "Alfazri Haryana, S.T."
     parents: "First son of Mr. Syamsul Azis & Mrs. Diana",
     instagram: "", // tanpa @ — kosongkan bila tidak ingin ditampilkan
-    photo: "assets/img/pria.jpg?v=5"
+    photo: "assets/img/pria.jpg?v=6"
   },
 
   bride: {
@@ -34,7 +34,7 @@ window.UNDANGAN = {
     fullName: "Citra Aulia", // nama lengkap + gelar, mis. "Citra Aulia, S.Psi."
     parents: "Fourth daughter of Mr. Hardi Syahbana & Mrs. Upik Pratini",
     instagram: "",
-    photo: "assets/img/wanita.jpg?v=5"
+    photo: "assets/img/wanita.jpg?v=6"
   },
 
   /* Gambar kartu link WhatsApp = assets/img/kartu.jpg (diatur di <head> index.html dan 404.html) */
