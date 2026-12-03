@@ -26,7 +26,7 @@ window.UNDANGAN = {
     fullName: "Alfazri Haryana", // nama lengkap + gelar, mis. "Alfazri Haryana, S.T."
     parents: "First son of Mr. Syamsul Azis & Mrs. Diana",
     instagram: "", // tanpa @ — kosongkan bila tidak ingin ditampilkan
-    photo: "assets/img/pria.jpg?v=6"
+    photo: "assets/img/pria.jpg?v=7"
   },
 
   bride: {
