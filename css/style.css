@@ -14,9 +14,6 @@
   --line: rgba(30, 30, 28, .2);
   /* Foto tampil dengan warna aslinya. Ganti dengan "grayscale(1) contrast(1.06)" untuk semua hitam-putih. */
   --photo-filter: none;
-  /* Foto di bingkai oval mempelai: warna asli. Ganti grayscale(0) menjadi grayscale(1) untuk hitam-putih.
-     (susunan sama dengan --photo-undeveloped agar efek "tercetak" berjalan halus) */
-  --oval-filter: grayscale(0) brightness(1) contrast(1);
   /* Tampilan foto sebelum "tercetak" (efek polaroid) */
   --photo-undeveloped: grayscale(1) brightness(2.3) contrast(.42);
   --serif: "Tinos", "Times New Roman", Times, serif;
@@ -154,7 +151,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .link-ink .icon { width: 16px; height: 16px; }
 
-/* ---------- Foto: polaroid, oval, foto lebar ---------- */
+/* ---------- Foto: polaroid, foto lebar ---------- */
 .polaroid {
   position: relative;
   margin: 0; padding: 8px 8px 30px;
@@ -231,16 +228,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .polaroid figcaption {
   position: absolute; left: 8px; right: 8px; bottom: 7px;
   font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2);
-}
-
-.oval { position: relative; width: min(64%, 230px); aspect-ratio: 200 / 260; margin: 0 auto; }
-.oval svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); overflow: visible; }
-.oval img {
-  position: absolute; left: 11.5%; top: 8.85%;
-  width: 77%; height: 82.3%;
-  object-fit: cover; border-radius: 50%;
-  filter: var(--oval-filter);
-  background: var(--paper);
 }
 
 /* Efek polaroid "tercetak": foto muncul pucat lalu perlahan menjadi gambar */
@@ -475,11 +462,47 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .quote figcaption { margin-top: 18px; font-weight: 700; font-style: italic; }
 
 /* ---------- Mempelai ---------- */
+/* Judul "Bride & Groom": huruf sambung yang jelas (sama dengan nama di beranda) */
+.couple-title {
+  margin: 0 0 30px;
+  font-family: var(--names); font-weight: 700;
+  font-size: 46px; line-height: 1.2;
+}
 .couple { display: grid; }
 .person { padding: 6px 0; }
-.person--reversed .oval { margin-top: 26px; }
-.person__name { margin: 18px 0 0; font-family: var(--script); font-weight: 400; font-size: 44px; line-height: 1.15; -webkit-text-stroke: .025em currentColor; }
-.person--reversed .person__name { margin-top: 0; }
+.person__name { margin: 0; font-family: var(--script); font-weight: 400; font-size: 44px; line-height: 1.15; -webkit-text-stroke: .025em currentColor; }
+
+/* Foto berdua: polaroid berklip di atas selembar kertas miring, dihiasi hati hitam & putih */
+.couple-photo { position: relative; width: min(76%, 300px); margin: 4px auto 34px; }
+.couple-photo::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--paper);
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .08);
+  rotate: 5deg;
+}
+.polaroid--clip { padding: 9px 9px 34px; }
+.polaroid--clip::before { content: none; }
+.paperclip {
+  position: absolute; z-index: 2; top: -26px; right: 15%;
+  width: 21px; height: 54px; rotate: 7deg;
+  filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, .25));
+}
+.heart {
+  position: absolute; z-index: 3;
+  width: var(--s); height: var(--s); rotate: var(--hr, 0deg);
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .22));
+  scale: 0;
+  transition: scale .7s cubic-bezier(.34, 1.56, .64, 1) var(--hd, .6s);
+}
+.couple-photo.is-in .heart { scale: 1; animation: heart-float 3.2s ease-in-out var(--hf, 1.5s) infinite alternate; }
+.heart--black { fill: var(--ink); --heart-shine: rgba(255, 255, 255, .45); }
+.heart--white { fill: #fff; stroke: var(--ink); stroke-width: 1.4; --heart-shine: transparent; }
+.heart--a { --s: 46px; --hr: -16deg; --hd: .55s; --hf: 1.4s; left: -20px; top: 8%; }
+.heart--b { --s: 42px; --hr: 14deg; --hd: .75s; --hf: 2s; right: -18px; bottom: 14%; }
+.heart--c { --s: 24px; --hr: 12deg; --hd: .9s; --hf: 1.7s; left: -24px; top: calc(8% + 52px); }
+.heart--d { --s: 19px; --hr: -14deg; --hd: 1.05s; --hf: 2.3s; right: -22px; bottom: calc(14% + 48px); }
+@keyframes heart-float { to { translate: 0 -6px; } }
 .person__degree { margin: 2px 0 0; font-family: var(--serif); font-style: italic; font-size: 18px; }
 .dots { display: block; width: 0; height: 46px; margin: 12px auto; border-left: 1.5px dotted var(--ink); }
 .person__parents { max-width: 30ch; margin: 0 auto 10px; font-style: italic; color: var(--ink-2); }
@@ -1044,7 +1067,8 @@ body.is-opened .read-btn { opacity: 1; transform: none; pointer-events: auto; }
   .pair { gap: 28px; margin: 12px 40px 36px; }
   .ring--cover { width: 340px; }
   .ring--cover .ring__names { font-size: 54px; }
-  .oval { width: 250px; }
+  .couple-title { font-size: 60px; }
+  .couple-photo { width: 320px; }
   .thanks { font-size: 66px; }
   .closing__names { font-size: 62px; }
   .g-feature { padding: 12px 60px 0; }

@@ -25,16 +25,21 @@ window.UNDANGAN = {
     nickname: "Alfazri",
     fullName: "Alfazri Haryana", // nama lengkap + gelar, mis. "Alfazri Haryana, S.T."
     parents: "First son of Mr. Syamsul Azis & Mrs. Diana",
-    instagram: "", // tanpa @ — kosongkan bila tidak ingin ditampilkan
-    photo: "assets/img/pria.jpg?v=8"
+    instagram: "" // tanpa @ — kosongkan bila tidak ingin ditampilkan
   },
 
   bride: {
     nickname: "Citra",
     fullName: "Citra Aulia", // nama lengkap + gelar, mis. "Citra Aulia, S.Psi."
     parents: "Fourth daughter of Mr. Hardi Syahbana & Mrs. Upik Pratini",
-    instagram: "",
-    photo: "assets/img/wanita.jpg?v=6"
+    instagram: ""
+  },
+
+  /* Bagian mempelai: judul huruf sambung + satu foto berdua (di atas nama mempelai wanita).
+     Kosongkan photo: "" bila tidak ingin memakai foto. */
+  couple: {
+    title: "Bride & Groom",
+    photo: "assets/img/mempelai.jpg" // potongan 4:5 dari galeri-11
   },
 
   /* Gambar kartu link WhatsApp = assets/img/kartu.jpg (diatur di <head> index.html dan 404.html) */
@@ -46,7 +51,6 @@ window.UNDANGAN = {
   /* Salam & kutipan pembuka — ganti sesuai keyakinan/selera (boleh dikosongkan) */
   opening: {
     greeting: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
-    text: "By the grace and blessing of Allah SWT, we joyfully announce the marriage of our beloved children:",
     quote: "And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought.",
     quoteSource: "Surah Ar-Rum: 21"
   },

@@ -27,7 +27,7 @@
   const shortDate = () => (U.mainEvent ? U.dotDate(U.mainEvent.start, '.') : '');
 
   /* ------------------------------------------------------------------ */
-  /* Teks melingkar, teks melengkung, bingkai oval, polaroid              */
+  /* Teks melingkar, teks melengkung, polaroid                           */
   /* ------------------------------------------------------------------ */
 
   /* Teks melingkar penuh — ukuran huruf menyesuaikan panjang nama */
@@ -67,34 +67,6 @@
       svg('path', { id: id2, d: 'M44,98 Q160,42 276,98', fill: 'none' }),
       svg('text', { 'text-anchor': 'middle' }, tp1),
       svg('text', { 'text-anchor': 'middle', class: 'arc__small' }, tp2));
-  }
-
-  /* Bingkai oval bergerigi bergaya cermin antik — garisnya "tergambar" saat muncul */
-  function ovalFrame() {
-    const cx = 100, cy = 130, rx = 92, ry = 122, n = 34;
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      const t = (i / n) * Math.PI * 2;
-      pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]);
-    }
-    let d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
-    for (let i = 1; i <= n; i++) {
-      const [x0, y0] = pts[i - 1];
-      const [x1, y1] = pts[i];
-      const r = (Math.hypot(x1 - x0, y1 - y0) * 0.62).toFixed(2);
-      d += ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
-    }
-    const dots = svg('g', { fill: 'currentColor', class: 'draw-late' });
-    for (let i = 0; i < n; i++) {
-      const t = ((i + 0.5) / n) * Math.PI * 2;
-      dots.append(svg('circle', { cx: (cx + (rx - 6) * Math.cos(t)).toFixed(2), cy: (cy + (ry - 6) * Math.sin(t)).toFixed(2), r: '1.1' }));
-    }
-    return svg('svg', { viewBox: '0 0 200 260', class: 'draw', 'aria-hidden': 'true' },
-      svg('path', { d: d + 'Z', pathLength: '1', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4' }),
-      svg('ellipse', { cx: cx, cy: cy, rx: rx - 11, ry: ry - 11, pathLength: '1', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }),
-      dots,
-      svg('path', { class: 'draw-late', d: 'M100 -13l4 5-4 5-4-5z M100 263l4 5-4 5-4-5z', fill: 'currentColor' })
-    );
   }
 
   /* Polaroid berselotip: berayun saat masuk layar & "tercetak" perlahan */
@@ -754,16 +726,24 @@
     }
   }
 
-  /* Mempelai pertama: foto → nama. Mempelai kedua dibalik: nama → foto. */
-  function person(p, reversed) {
+  /* Foto berdua: polaroid berklip di atas kertas kedua, dihiasi hati hitam & putih */
+  function couplePhoto(src) {
+    const img = h('img', { alt: U.names, loading: 'lazy', decoding: 'async' });
+    setPhoto(img, src, U.names);
+    const heart = (tone, spot) => doodle('heart', 'heart heart--' + tone + ' heart--' + spot);
+    return h('div', { class: 'couple-photo reveal reveal--zoom' },
+      h('figure', { class: 'polaroid polaroid--clip', style: '--r:-2deg', 'data-swing': true, 'data-develop': true },
+        img, doodle('paperclip', 'paperclip')),
+      heart('black', 'a'), heart('white', 'b'), heart('white', 'c'), heart('black', 'd'));
+  }
+
+  /* Satu mempelai: (foto) → nama → orang tua */
+  function person(p, photo) {
     const handle = (p.instagram || '').replace(/^@/, '').trim();
-    const img = h('img', { alt: p.fullName, loading: 'lazy', decoding: 'async' });
-    setPhoto(img, p.photo, U.roleLabel(p));
     /* Gelar setelah koma (mis. ", S.T.") ditulis terpisah: huruf sambung sulit dibaca untuk singkatan */
     const parts = String(p.fullName || '').split(',');
     const degree = parts.slice(1).join(',').trim();
 
-    const oval = h('div', { class: 'oval reveal reveal--zoom', 'data-swing': true, 'data-develop': true }, ovalFrame(), img);
     const text = [
       h('h3', { class: 'person__name reveal' }, parts[0].trim()),
       degree ? h('p', { class: 'person__degree reveal' }, degree) : null,
@@ -776,18 +756,19 @@
         rel: 'noopener'
       }, icon('instagram'), '@' + handle) : null
     ];
-    return h('article', { class: 'person' + (reversed ? ' person--reversed' : '') },
-      reversed ? [text, oval] : [oval, text]);
+    return h('article', { class: 'person' }, photo, text);
   }
 
+  /* Judul "Bride & Groom", lalu foto berdua tepat di atas nama mempelai wanita */
   function renderCouple() {
-    const intro = (C.opening || {}).text;
-    if (intro) $('#coupleIntro').textContent = intro;
-    else $('#coupleIntro').remove();
+    const cp = C.couple || {};
+    if (cp.title) $('#coupleTitle').textContent = cp.title;
+    else $('#coupleTitle').remove();
+    const photoFor = p => (p === C.bride && cp.photo ? couplePhoto(cp.photo) : null);
     $('#coupleList').append(
-      person(U.people[0], false),
+      person(U.people[0], photoFor(U.people[0])),
       doodle('doodle-heart', 'doodle doodle--heart draw reveal reveal--zoom'),
-      person(U.people[1], true)
+      person(U.people[1], photoFor(U.people[1]))
     );
   }
 

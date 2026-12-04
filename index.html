@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700&family=Monsieur+La+Doulaise&family=Dancing+Script:wght@700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body class="is-locked t4">
 
@@ -42,6 +42,16 @@
         <path pathLength="1" d="M16 46l3 3M19 46l-3 3"/>
         <path pathLength="1" d="M86 44c2 2 2 5 0 7"/>
       </g>
+    </symbol>
+    <!-- Hati penghias foto mempelai (warna diatur di CSS: .heart--black / .heart--white) -->
+    <symbol id="heart" viewBox="-2 -2 36 34">
+      <path d="M16 28.5C6.6 21.6 1.5 16.1 1.5 10 1.5 5.3 5 1.5 9.5 1.5c2.8 0 5.1 1.4 6.5 3.7 1.4-2.3 3.7-3.7 6.5-3.7 4.5 0 8 3.8 8 8.5 0 6.1-5.1 11.6-14.5 18.5z"/>
+      <ellipse cx="8.6" cy="7.4" rx="3.3" ry="1.6" transform="rotate(-38 8.6 7.4)" style="fill:var(--heart-shine);stroke:none"/>
+    </symbol>
+    <!-- Klip kertas pada foto mempelai -->
+    <symbol id="paperclip" viewBox="0 0 28 72">
+      <path d="M10 24V52a5 5 0 0 0 10 0V12a8 8 0 0 0-16 0V56a10 10 0 0 0 20 0V30" fill="none" stroke="#3A3935" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M10 24V52a5 5 0 0 0 10 0V12a8 8 0 0 0-16 0V56a10 10 0 0 0 20 0V30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round" transform="translate(-.5 -.6)"/>
     </symbol>
     <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
@@ -134,7 +144,7 @@
 
     <!-- Mempelai -->
     <section class="section" id="mempelai">
-      <p class="lead reveal" id="coupleIntro"></p>
+      <h2 class="couple-title reveal" id="coupleTitle"></h2>
       <div class="couple" id="coupleList"></div>
     </section>
 
@@ -285,9 +295,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <audio id="bgm" loop preload="none"></audio>
 
-  <script src="js/config.js?v=16"></script>
-  <script src="js/core.js?v=16"></script>
-  <script src="js/stickers.js?v=16"></script>
-  <script src="js/main.js?v=16"></script>
+  <script src="js/config.js?v=17"></script>
+  <script src="js/core.js?v=17"></script>
+  <script src="js/stickers.js?v=17"></script>
+  <script src="js/main.js?v=17"></script>
 </body>
 </html>
